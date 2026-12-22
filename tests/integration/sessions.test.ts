@@ -78,6 +78,18 @@ test("input and resize reach the program", async () => {
   assert.equal((await session.ended).exitCode, 0);
 });
 
+test("fast typing arrives complete and in order", async () => {
+  const session = run(process.execPath, ["-e", "process.stdin.setRawMode(true);console.log('ready');let n='';process.stdin.on('data',d=>{n+=d;if(n.endsWith('#')){console.log('GOT<'+n+'>');process.exit(0)}})"], null);
+  await until(() => /ready/.test(manager.recent(session.id)));
+  const text = "process.pid + 'ğüşı'; 0123456789#";
+  for (const char of text) {
+    manager.write(session.id, char);
+    await new Promise((resolve) => setTimeout(resolve, 1));
+  }
+  await session.ended;
+  assert.ok(stripAnsi(session.log()).includes(`GOT<${text}>`));
+});
+
 test("typed text is entered after the program is ready", async () => {
   const session = run(process.execPath, ["-e", "require('readline').createInterface({input:process.stdin}).on('line',l=>{console.log('LINE<'+l+'>');process.exit(0)});console.log('ready')"], null, { typed: "read the file" });
   await session.ended;

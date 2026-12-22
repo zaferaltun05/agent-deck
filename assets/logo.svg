@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="AgentDeck">
+  <rect width="64" height="64" rx="14" fill="#0B120F"/>
+  <path d="M14 14h36l-6 19H20z" fill="#7CF29A"/>
+  <path d="M25 18.5l8 5.5-8 5.5" fill="none" stroke="#0B120F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M35.500 29.500h5" stroke="#0B120F" stroke-width="4" stroke-linecap="round"/>
+  <path d="M27 36h10v12H27z" fill="#7CF29A" opacity=".55"/>
+  <path d="M12 51h40" stroke="#7CF29A" stroke-width="4" stroke-linecap="round"/>
+</svg>

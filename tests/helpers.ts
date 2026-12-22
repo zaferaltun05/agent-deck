@@ -9,10 +9,10 @@ import type { Agent, Project, Task } from "../src/shared/types.ts";
 const root = join(import.meta.dirname, "..");
 export const FAKE_AGENT = join(import.meta.dirname, "fixtures/fake-agent.mjs");
 
-export async function until<T>(check: () => T | false | undefined | null, ms = 15_000, what = "condition"): Promise<T> {
+export async function until<T>(check: () => T | false | undefined | null | Promise<T | false | undefined | null>, ms = 15_000, what = "condition"): Promise<T> {
   const end = Date.now() + ms;
   for (;;) {
-    const value = check();
+    const value = await check();
     if (value) return value;
     if (Date.now() > end) throw new Error(`Timed out: ${what}`);
     await new Promise((resolve) => setTimeout(resolve, 30));
