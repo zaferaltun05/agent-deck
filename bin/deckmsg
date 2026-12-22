@@ -1,0 +1,2 @@
+#!/bin/sh
+exec "$AGENTDECK_NODE" "$(dirname "$0")/deckmsg.mjs" "$@"
