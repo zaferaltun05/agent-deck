@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
@@ -26,7 +27,20 @@ const { values } = parseArgs({
 
 if (values.help) console.log(HELP);
 else if (values.version) console.log(__VERSION__);
-else await main();
+else {
+  try {
+    await main();
+  } catch (error) {
+    // Without a console this file is the only way to learn why the start failed.
+    console.error(error);
+    const base = values.data ?? join(process.env.LOCALAPPDATA ?? tmpdir(), "AgentDeck");
+    try {
+      mkdirSync(base, { recursive: true });
+      writeFileSync(join(base, "error.log"), `${new Date().toISOString()} ${(error as Error).stack}\n`);
+    } catch { /* the folder itself may be the problem */ }
+    process.exit(1);
+  }
+}
 
 async function main(): Promise<void> {
   const here = dirname(fileURLToPath(import.meta.url));

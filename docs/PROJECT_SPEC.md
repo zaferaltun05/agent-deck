@@ -1,5 +1,7 @@
 # AgentDeck — Project Specification
 
+> This is the original scope from the planning stage. Where the implementation differs (technology, window, F6 key), [DECISIONS.md](DECISIONS.md) applies.
+
 AgentDeck is a local control tower for command-line AI agents. It runs several CLI tools side by side in real terminals, gives them tasks in order, and keeps them from editing the same files.
 
 ## Audience and problem
