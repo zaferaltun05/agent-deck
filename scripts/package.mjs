@@ -35,6 +35,7 @@ cpSync(join(root, "licenses"), join(stage, "licenses"), { recursive: true });
 
 const zip = join(release, `${name}.zip`);
 execFileSync(join(windows, "System32/tar.exe"), ["-a", "-c", "-f", zip, "-C", release, name], { stdio: "inherit" });
+rmSync(stage, { recursive: true, force: true });
 const hash = createHash("sha256").update(readFileSync(zip)).digest("hex");
 writeFileSync(join(release, "SHA256SUMS.txt"), `${hash}  ${name}.zip\n`);
 console.log(`${zip}\n${(statSync(zip).size / 1024 / 1024).toFixed(1)} MB  sha256 ${hash}`);
