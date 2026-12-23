@@ -45,6 +45,7 @@ describe("web server", () => {
     assert.equal((await send("/api/snapshot", { headers: { Host: "evil.example" } })).status, 403);
     assert.equal((await send("/api/snapshot", { headers: { Origin: "https://evil.example" } })).status, 403);
     assert.equal((await send("/api/launch", { method: "POST" })).status, 401);
+    assert.equal((await send("//")).status, 404);
     assert.equal((await send("/agent/team", { method: "POST" })).status, 401, "the page token is not an agent token");
     assert.equal((await send("/..%2f..%2fpackage.json")).status, 404);
     assert.equal((await send("/package.json")).status, 404);

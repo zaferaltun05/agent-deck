@@ -30,8 +30,9 @@ execFileSync(join(windows, "Microsoft.NET/Framework64/v4.0.30319/csc.exe"), [
   "/nologo", "/target:winexe", "/optimize+", "/codepage:65001", `/win32icon:${join(root, "assets/icon.ico")}`, "/r:System.Windows.Forms.dll",
   `/out:${join(stage, "AgentDeck.exe")}`, join(root, "launcher/AgentDeck.cs"),
 ], { stdio: "inherit" });
-for (const file of ["LICENSE", "THIRD_PARTY_NOTICES.md", "README.md", "README.tr.md"]) copyFileSync(join(root, file), join(stage, file));
-cpSync(join(root, "licenses"), join(stage, "licenses"), { recursive: true });
+// Everything that the README links to.
+for (const file of ["LICENSE", "THIRD_PARTY_NOTICES.md", "README.md", "README.tr.md", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md", "assets/logo.svg"]) cpSync(join(root, file), join(stage, file));
+for (const folder of ["licenses", "docs"]) cpSync(join(root, folder), join(stage, folder), { recursive: true });
 
 const zip = join(release, `${name}.zip`);
 execFileSync(join(windows, "System32/tar.exe"), ["-a", "-c", "-f", zip, "-C", release, name], { stdio: "inherit" });

@@ -53,7 +53,7 @@ function routes(deck: Deck, quit: () => void): [string, RegExp, Handler][] {
     ["DELETE", /^\/api\/projects\/([\w-]+)$/, ([id]) => deck.deleteProject(id!)],
     ["PUT", /^\/api\/projects\/([\w-]+)\/queue$/, ([id], body) => deck.setQueue(id!, flag(body.on))],
     ["GET", /^\/api\/projects\/([\w-]+)\/git$/, ([id]) => gitStatus(folder(id!))],
-    ["GET", /^\/api\/projects\/([\w-]+)\/diff$/, async ([id], _, query) => new Plain((await gitDiff(folder(id!), query.get("path") ?? "")).slice(0, 2_000_000))],
+    ["GET", /^\/api\/projects\/([\w-]+)\/diff$/, async ([id], _, query) => new Plain((await gitDiff(folder(id!), query.get("path") ?? "").catch(gitFailed)).slice(0, 2_000_000))],
     ["GET", /^\/api\/projects\/([\w-]+)\/report$/, ([id]) => new Plain(deck.report(id!))],
     ["GET", /^\/api\/projects\/([\w-]+)\/search$/, ([id], _, query) => deck.searchLogs(id!, query.get("q") ?? "")],
     ["POST", /^\/api\/projects\/([\w-]+)\/tasks$/, ([id], body) => deck.createTask(id!, taskInput(body))],
@@ -91,6 +91,9 @@ function bad(): never {
 }
 function notFound(): never {
   throw new DeckError("NOT_FOUND", undefined, 404);
+}
+function gitFailed(error: Error): never {
+  throw new DeckError("GIT_FAILED", error.message, 409);
 }
 function str(value: unknown): string {
   return typeof value === "string" ? value : bad();
@@ -159,7 +162,7 @@ export function startWebServer(deck: Deck, options: { port: number; uiDir: strin
       // Blocks DNS rebinding and requests from other sites.
       if (request.headers.host !== host) throw new DeckError("FORBIDDEN", "host", 403);
       if (request.headers.origin !== undefined && request.headers.origin !== origin) throw new DeckError("FORBIDDEN", "origin", 403);
-      const url = new URL(request.url ?? "/", origin);
+      const url = URL.parse(request.url ?? "/", origin) ?? notFound();
       const method = request.method ?? "GET";
 
       if (!url.pathname.startsWith("/api/") && !url.pathname.startsWith("/agent/")) {
