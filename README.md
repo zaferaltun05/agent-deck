@@ -50,6 +50,10 @@ npm start
 
 See [CONTRIBUTING.md](CONTRIBUTING.md), [known limitations](docs/KNOWN_LIMITATIONS.md) and [SECURITY.md](SECURITY.md).
 
+## How it was made
+
+AgentDeck was developed with AI coding agents (Claude Code and Antigravity) under human direction. The review notes are in [docs/REVIEW.md](docs/REVIEW.md).
+
 ## License
 
 [MIT](LICENSE). Bundled components: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Product names identify the tools only; AgentDeck is not affiliated with their makers.

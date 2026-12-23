@@ -50,6 +50,10 @@ npm start
 
 Ayrıca: [CONTRIBUTING.md](CONTRIBUTING.md), [bilinen sınırlar](docs/KNOWN_LIMITATIONS.md), [SECURITY.md](SECURITY.md).
 
+## Nasıl geliştirildi?
+
+AgentDeck, insan yönlendirmesiyle yapay zekâ kodlama ajanları (Claude Code ve Antigravity) kullanılarak geliştirildi. İnceleme notları: [docs/REVIEW.md](docs/REVIEW.md).
+
 ## Lisans
 
 [MIT](LICENSE). Birlikte gelen bileşenler: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Ürün adları yalnızca araçları tanımlar; AgentDeck'in üreticileriyle bağı yoktur.
