@@ -12,6 +12,6 @@ Run on 2026-12-23 by the developer, Windows 11 x64, Node.js 26.12.1. An independ
 | 10 MB terminal output | same | 5.3 s including typing the command; longest pause of the page 10 ms |
 | 8 idle sessions | same | server 0.00 % CPU over 8 s; agents and browser not included |
 | Stop a process tree | integration test | under 3 s |
-| Portable package | zip extracted to an empty folder with a non-ASCII name, PATH without Node.js | starts, second start works, terminal runs, no own process left after quitting |
+| Portable package | zip extracted to an empty folder with a non-ASCII name, PATH without Node.js | starts, second start works, terminal runs, no own process left after quitting. 0.1.1: all 11 end-to-end steps also passed with the server and Node.js of the package |
 
 Not tested: see [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md).
