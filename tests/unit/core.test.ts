@@ -180,7 +180,7 @@ test("prompts contain rules, history, messages and the diff", () => {
     project: { id: "p", name: "P", folder: "C:\\p", createdAt: "" }, task: task(4, { prompt: "Build it", paths: ["src"] }), agentName: "A", agentId: "a",
     team: [{ id: "a", name: "A" }, { id: "b", name: "Bee" }],
     events: [{ id: 1, taskId: "t4", kind: "changesRequested" as const, actor: "b", note: "Fix the title", createdAt: "" }],
-    messages: [{ id: 1, projectId: "p", from: "b", to: "a", taskId: null, body: "Hello", createdAt: "" }],
+    messages: [{ id: 1, projectId: "p", from: "b", to: "a", taskId: null, body: "Hello", createdAt: "" }], moreMessages: 0,
   };
   const work = workPrompt(input);
   for (const part of ["Task #4", "Build it", "- src", "Fix the title", "From b: Hello", "deckmsg done", "b (Bee)"]) assert.ok(work.includes(part), part);

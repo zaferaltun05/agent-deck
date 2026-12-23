@@ -151,6 +151,25 @@ describe("deck", { concurrency: 4 }, () => {
     assert.deepEqual(read("cem"), ["API is ready"], "other agents have their own mark");
   });
 
+  test("many messages do not keep a task from starting; those without room stay unread", async (t) => {
+    const f = await setup(t);
+    f.deck.saveAgent(fakeAgent("ada", { promptMode: "argument", taskArgs: [...fakeAgent("ada").taskArgs, "--prompt", "{prompt}"] }));
+    approve(f.deck, f.project, "ada");
+    // Each quote takes two characters on the command line.
+    for (const id of ["ada", "cem"]) for (let i = 1; i <= 30; i++) f.deck.sendMessage({ projectId: f.project.id, from: "user", to: id, body: `<${i}>${'"'.repeat(1900)}` });
+    const tasks = [f.add({ title: "argument", paths: ["a"], maxAttempts: 1 }), f.add({ title: "stdin", agentId: "cem", paths: ["b"], maxAttempts: 1 })];
+    for (const task of tasks) f.deck.startTask(task.id);
+    await until(() => tasks.every((task) => ["review", "failed"].includes(f.get(task).status)));
+    for (const [task, id] of [[tasks[0]!, "ada"], [tasks[1]!, "cem"]] as const) {
+      assert.equal(f.get(task).status, "review");
+      const shown = [...logs(f, task).matchAll(/From user: <(\d+)>/g)].map((match) => Number(match[1]));
+      const left = f.deck.store.takeUnread(f.project.id, id).map((message) => Number(/<(\d+)>/.exec(message.body)![1]));
+      assert.ok(shown.length >= 5 && left.length > 0, `${id}: ${shown.length} shown`);
+      assert.deepEqual([...shown, ...left], Array.from({ length: 30 }, (_, i) => i + 1), "every message once, the oldest first");
+      assert.match(logs(f, task), new RegExp(`${left.length} more: run .deckmsg inbox.`));
+    }
+  });
+
   test("messages stay unread when the program disappears before the start", async (t) => {
     const f = await setup(t);
     const program = join(f.dir, "agent.exe");

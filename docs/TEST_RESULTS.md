@@ -4,7 +4,7 @@ Run on 2026-12-23 by the developer, Windows 11 x64, Node.js 26.12.1. An independ
 
 | Check | Command | Result |
 |---|---|---|
-| Unit and integration tests, clean clone | `npm ci`, `npm test` | 0.1.0: 52 of 52 passed. 0.1.1 (without `npm ci`, same packages): 56 of 56 passed |
+| Unit and integration tests, clean clone | `npm ci`, `npm test` | 0.1.0: 52 of 52 passed. 0.1.1 (without `npm ci`, same packages): 57 of 57 passed |
 | Types, clean clone | `npm run typecheck` | no errors |
 | Known vulnerabilities | `npm audit` | 0 |
 | Built application in Edge | `npm run test:e2e` | 11 of 11 steps passed; includes contrast (4.5:1) and layout at 1000×640 in both languages and themes |

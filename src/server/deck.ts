@@ -5,10 +5,10 @@ import { readdir, readFile } from "node:fs/promises";
 import { basename, delimiter, dirname, isAbsolute, join, resolve } from "node:path";
 import { sanitizeTyped, stripAnsi } from "../core/ansi.ts";
 import { assertTransition, type BoardContext, decide, findCycle, retryDelay } from "../core/board.ts";
-import { applyPrompt, approvalHash, buildEnvironment, buildLaunch, displayCommand, validateAgent } from "../core/command.ts";
+import { applyPrompt, approvalHash, buildEnvironment, buildLaunch, displayCommand, promptFits, validateAgent } from "../core/command.ts";
 import { DeckError } from "../core/errors.ts";
 import { isOwned, normalizeOwnedPaths } from "../core/paths.ts";
-import { reviewPrompt, workPrompt } from "../core/prompt.ts";
+import { messagesForPrompt, reviewPrompt, workPrompt } from "../core/prompt.ts";
 import { buildReport } from "../core/report.ts";
 import type {
   Agent, AgentState, CommandPreview, Message, Project, Session, SessionKind, Settings, Snapshot, Task, TaskStatus, TaskView,
@@ -494,12 +494,23 @@ export class Deck extends EventEmitter<{ changed: []; message: [Message] }> {
     ]);
     run.before = before;
     if (this.closing || run.stopped) throw new DeckError("STOPPED");
-    const messages = this.store.unread(project.id, agent.id);
+    const unread = this.store.unread(project.id, agent.id);
+    let messages = messagesForPrompt(unread);
     const input = {
       project, task, agentName: agent.name, agentId: agent.id, team: this.store.agents().filter((other) => other.enabled || other.id === agent.id),
-      events: this.store.events(task.id), messages,
+      events: this.store.events(task.id),
     };
-    this.spawn(run, project, agent, run.session.kind === "review" ? reviewPrompt(input, diff) : workPrompt(input));
+    const build = () => {
+      const full = { ...input, messages, moreMessages: unread.length - messages.length };
+      return run.session.kind === "review" ? reviewPrompt(full, diff) : workPrompt(full);
+    };
+    let prompt = build();
+    // Messages must never keep a task from starting.
+    while (messages.length > 0 && !promptFits(agent, prompt)) {
+      messages = messages.slice(0, -1);
+      prompt = build();
+    }
+    this.spawn(run, project, agent, prompt);
     // A program that did not start has not seen the messages; they belong in the next prompt.
     if (this.sessions.pid(run.session.id)) this.store.markRead(messages, agent.id);
   }

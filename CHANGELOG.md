@@ -3,6 +3,7 @@
 ## 0.1.1 (not published)
 
 - Fixed: messages were marked as read before the agent's program started. When the start failed, no later run received them.
+- Changed: a prompt contains at most 20,000 characters of messages, fewer when the prompt is an argument. The others stay unread and the agent is told how to read them.
 - Fixed: `taskkill` and `rundll32` are always taken from the Windows folder, so a program of the same name earlier in PATH cannot replace them.
 
 ## 0.1.0 (not published)

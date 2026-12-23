@@ -4,6 +4,8 @@ import { DeckError } from "./errors.ts";
 
 /** CreateProcess accepts 32 767 characters; leave room for the program and fixed arguments. */
 export const MAX_PROMPT_ARGUMENT = 24_000;
+/** Windows allows 32,767 characters for the whole command line. Quotes and backslashes take more than one. */
+const MAX_QUOTED_PROMPT = 30_000;
 
 /** Quotes one argument by the rules of the Microsoft C runtime. */
 export function quoteArgument(arg: string): string {
@@ -61,6 +63,9 @@ export interface PromptPlan {
   type: string | null;
 }
 
+export function promptFits(agent: Pick<Agent, "promptMode">, prompt: string): boolean {
+  return agent.promptMode !== "argument" || (prompt.length <= MAX_PROMPT_ARGUMENT && quoteArgument(prompt).length <= MAX_QUOTED_PROMPT);
+}
 export function applyPrompt(agent: Pick<Agent, "taskArgs" | "promptMode">, program: string, prompt: string, promptFile: string): PromptPlan {
   const args = [...agent.taskArgs];
   switch (agent.promptMode) {
@@ -72,7 +77,7 @@ export function applyPrompt(agent: Pick<Agent, "taskArgs" | "promptMode">, progr
       return { args: args.map((arg) => arg.replaceAll("{promptFile}", () => promptFile)), stdin: null, type: null };
     case "argument":
       if (isBatch(program)) throw new DeckError("BATCH_PROMPT", program);
-      if (prompt.length > MAX_PROMPT_ARGUMENT) throw new DeckError("PROMPT_TOO_LONG", MAX_PROMPT_ARGUMENT);
+      if (!promptFits(agent, prompt)) throw new DeckError("PROMPT_TOO_LONG", MAX_PROMPT_ARGUMENT);
       return { args: args.map((arg) => arg.replaceAll("{prompt}", () => prompt)), stdin: null, type: null };
   }
 }
