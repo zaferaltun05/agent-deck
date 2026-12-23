@@ -1,6 +1,6 @@
 # Test results
 
-Run on 2026-12-23 by the developer, Windows 11 x64, Node.js 26.12.1. An independent review is still open.
+Run on 2026-12-23 by the developer, Windows 11 x64, Node.js 26.12.1. The independent review is in [REVIEW.md](REVIEW.md).
 
 | Check | Command | Result |
 |---|---|---|

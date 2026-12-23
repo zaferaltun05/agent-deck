@@ -16,4 +16,4 @@ AgentDeck starts powerful programs in your folders. It coordinates them; it is *
 
 Remaining risks: session logs contain whatever an agent prints. Messages between agents are untrusted text and are marked so in prompts, but a model may still follow them. Git clean filters configured in a repository can run during `git status`. Programs running under your Windows account can read the data folder.
 
-Please report vulnerabilities privately through GitHub Security Advisories once the repository is public.
+Please report vulnerabilities privately with *Report a vulnerability* in the Security tab of the repository, not in a public issue.

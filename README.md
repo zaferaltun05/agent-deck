@@ -29,7 +29,7 @@ Windows 10 (1809 or later) or 11, x64, and Microsoft Edge or another current bro
 
 ## Start
 
-**Portable package:** extract the zip and run `AgentDeck.exe`. The program is not signed, so Windows SmartScreen may warn at the first start.
+**Portable package:** download the ZIP from the [releases page](https://github.com/zaferaltun05/agent-deck/releases), compare it with `SHA256SUMS.txt`, extract it and run `AgentDeck.exe`. The program is not signed, so Windows SmartScreen may warn at the first start.
 
 **From source** (Node.js 24 or later):
 

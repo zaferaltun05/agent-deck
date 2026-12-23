@@ -29,7 +29,7 @@ Windows 10 (1809 ve sonrası) veya 11, x64; Microsoft Edge veya güncel başka b
 
 ## Başlatma
 
-**Taşınabilir paket:** zip dosyasını çıkarın ve `AgentDeck.exe` dosyasını çalıştırın. Program imzalı değildir; Windows SmartScreen ilk açılışta uyarabilir.
+**Taşınabilir paket:** ZIP dosyasını [sürümler sayfasından](https://github.com/zaferaltun05/agent-deck/releases) indirin, `SHA256SUMS.txt` ile karşılaştırın, çıkarın ve `AgentDeck.exe` dosyasını çalıştırın. Program imzalı değildir; Windows SmartScreen ilk açılışta uyarabilir.
 
 **Kaynak koddan** (Node.js 24 veya sonrası):
 

@@ -1,6 +1,6 @@
 # Publishing notes
 
-Nothing is published yet. Publishing needs the owner's approval.
+Published at <https://github.com/zaferaltun05/agent-deck>. First release: [v0.1.1](https://github.com/zaferaltun05/agent-deck/releases/tag/v0.1.1).
 
 - **Repository name:** `agent-deck`
 - **Description:** Local control tower for command-line AI agents: live terminals, task queue, file ownership and mutual review. Windows.
