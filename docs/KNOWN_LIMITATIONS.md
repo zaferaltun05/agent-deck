@@ -15,4 +15,3 @@
 ## Not tested
 - Task runs with real AI tools. The default arguments of Claude Code, Codex, Antigravity and Ollama were compared with each tool's `--help` output on 2026-12-23. Aider was not installed; its arguments are unchecked.
 - Windows 10, screen readers, browsers other than Edge.
-- The GitHub Actions workflow, because nothing has been pushed.
