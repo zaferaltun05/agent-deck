@@ -242,15 +242,21 @@ export class Store {
   messages(limit = 500): Message[] {
     return this.all(`SELECT * FROM (SELECT ${this.messageColumns} FROM messages ORDER BY id DESC LIMIT ?) ORDER BY id`, limit) as Message[];
   }
-  /** Unread messages for an agent; marks them as read. */
-  takeUnread(projectId: string, agentId: string): Message[] {
-    const rows = this.all(
+  unread(projectId: string, agentId: string): Message[] {
+    return this.all(
       `SELECT ${this.messageColumns} FROM messages WHERE projectId = ? AND receiver IN (?, 'all') AND sender <> ?
        AND id NOT IN (SELECT messageId FROM reads WHERE agentId = ?) ORDER BY id`,
       projectId, agentId, agentId, agentId,
     ) as Message[];
-    for (const row of rows) this.run("INSERT INTO reads VALUES (?, ?)", row.id, agentId);
-    return rows;
+  }
+  markRead(messages: Message[], agentId: string): void {
+    for (const { id } of messages) this.run("INSERT OR IGNORE INTO reads VALUES (?, ?)", id, agentId);
+  }
+  /** Unread messages for an agent; marks them as read. */
+  takeUnread(projectId: string, agentId: string): Message[] {
+    const messages = this.unread(projectId, agentId);
+    this.markRead(messages, agentId);
+    return messages;
   }
 
   // Approvals

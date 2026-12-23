@@ -16,7 +16,7 @@ agents ── deckmsg (bin/) ── /agent/* with a token per session
 ## A task run
 1. `decide` (pure) returns "start" or a reason to wait: dependency, conflict, retry time, approval, free agent.
 2. `launchTask` reserves the agent and the paths before anything asynchronous happens, so two starts cannot overlap.
-3. The state of changed files is captured, the prompt is built (rules, history, unread messages) and the program starts.
+3. The state of changed files is captured, the prompt is built (rules, history, unread messages) and the program starts. Only then are the messages marked as read.
 4. At the end the files are compared again, the session is recorded and the task moves on.
 
 States: `todo → running → review → done`, plus `changes`, `failed` and `cancelled`. Waiting reasons are calculated, never stored. A task holds its paths while it is running, in review or waiting for corrections.

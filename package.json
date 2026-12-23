@@ -1,6 +1,6 @@
 {
   "name": "agent-deck",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A local control tower for command-line AI agents: tasks, live terminals, file ownership and mutual review.",
   "license": "MIT",
   "private": true,

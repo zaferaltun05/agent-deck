@@ -30,3 +30,16 @@
 
 ## 4. Non-Blocking Suggestions (Low)
 1. **Windows Teardown Resilience (`tests/helpers.ts`):** Adding `{ maxRetries: 5, retryDelay: 100 }` to `rmSync` in test teardown can prevent transient Windows `EPERM` errors when a ConPTY child handle releases slightly after exit.
+
+---
+
+# Findings of the first review and their fixes
+
+An earlier independent review by claude-1 (0.1.0, 52 of 52 tests) was replaced by the report above before it was committed. Its two open findings are fixed in 0.1.1:
+
+| Finding | Fix | Tests that fail with the old code |
+|---|---|---|
+| **M1 (medium).** Unread messages were marked as read before the program started. When the start failed (for example `PROMPT_TOO_LONG`), the agent never saw them and a retry did not include them | `deck.ts` reads the messages first and marks them once the program runs. This also covers a program that turns out to be missing after the start call | "messages stay unread when a run cannot start, …", "messages stay unread when the program disappears before the start" |
+| **L1 (low).** `taskkill` was started by name, so another program earlier in PATH could take its place | Full path in `System32` (`windows.ts`) in `sessions.ts` and also in `guard.ts` | "agents end with AgentDeck stopping them, …", "the guard itself does not use a taskkill from PATH" |
+
+Fixed by claude-1, who also reported them, so the change to 0.1.1 still needs a look by somebody else. A program that starts and then fails has received its messages; a retry does not repeat them.

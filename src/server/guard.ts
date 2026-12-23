@@ -1,5 +1,6 @@
 import { execFile } from "node:child_process";
 import { createInterface } from "node:readline";
+import { systemTool } from "./windows.ts";
 
 /**
  * Small helper process. It knows the running agents and ends them when AgentDeck
@@ -14,5 +15,5 @@ lines.on("line", (line) => {
   else running.delete(pid);
 });
 lines.on("close", () => {
-  for (const pid of running) execFile("taskkill", ["/PID", pid, "/T", "/F"], { windowsHide: true }, () => {});
+  for (const pid of running) execFile(systemTool("taskkill.exe"), ["/PID", pid, "/T", "/F"], { windowsHide: true }, () => {});
 });

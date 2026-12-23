@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, test, type TestContext } from "node:test";
 import { stripAnsi } from "../../src/core/ansi.ts";
@@ -128,6 +128,42 @@ describe("deck", { concurrency: 4 }, () => {
     await until(() => f.get(next).status === "review");
     assert.match(logs(f, next), /From user: Use tabs/);
     assert.equal(f.deck.store.takeUnread(f.project.id, "cem").length, 0);
+  });
+
+  test("messages stay unread when a run cannot start, and arrive with the next one", async (t) => {
+    const f = await setup(t);
+    const read = (id: string) => f.deck.store.takeUnread(f.project.id, id).map((message) => message.body);
+    f.deck.saveAgent(fakeAgent("ada", { promptMode: "argument", taskArgs: [...fakeAgent("ada").taskArgs, "--prompt", "{prompt}"] }));
+    approve(f.deck, f.project, "ada");
+    f.deck.sendMessage({ projectId: f.project.id, from: "user", to: "ada", body: "Önce testleri çalıştır" });
+    f.deck.sendMessage({ projectId: f.project.id, from: "bora", to: "all", body: "API is ready" });
+    // The prompt does not fit on a command line: the program is never called.
+    const task = f.add({ title: "long", paths: ["a"], prompt: "x".repeat(33_000), maxAttempts: 1 });
+    f.deck.startTask(task.id);
+    await until(() => f.get(task).status === "failed");
+    assert.match(logs(f, task), /PROMPT_TOO_LONG/);
+    f.deck.updateTask(task.id, { ...f.get(task), prompt: "Short now" });
+    f.deck.reopenTask(task.id);
+    f.deck.startTask(task.id);
+    await until(() => f.get(task).status === "review");
+    assert.match(logs(f, task), /From user: Önce testleri çalıştır[\s\S]*From bora: API is ready/);
+    assert.deepEqual(read("ada"), [], "delivered once");
+    assert.deepEqual(read("cem"), ["API is ready"], "other agents have their own mark");
+  });
+
+  test("messages stay unread when the program disappears before the start", async (t) => {
+    const f = await setup(t);
+    const program = join(f.dir, "agent.exe");
+    copyFileSync(process.execPath, program);
+    f.deck.saveAgent(fakeAgent("ada", { command: program }));
+    approve(f.deck, f.project, "ada");
+    f.deck.sendMessage({ projectId: f.project.id, from: "user", to: "ada", body: "Use tabs" });
+    const task = f.add({ title: "gone", maxAttempts: 1 });
+    f.deck.startTask(task.id);
+    rmSync(program);
+    await until(() => f.get(task).status === "failed");
+    assert.match(logs(f, task), /ENOENT/);
+    assert.deepEqual(f.deck.store.takeUnread(f.project.id, "ada").map((message) => message.body), ["Use tabs"]);
   });
 
   test("file and argument prompts, and variables that are not passed on", async (t) => {

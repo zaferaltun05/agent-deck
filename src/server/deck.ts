@@ -494,11 +494,14 @@ export class Deck extends EventEmitter<{ changed: []; message: [Message] }> {
     ]);
     run.before = before;
     if (this.closing || run.stopped) throw new DeckError("STOPPED");
+    const messages = this.store.unread(project.id, agent.id);
     const input = {
       project, task, agentName: agent.name, agentId: agent.id, team: this.store.agents().filter((other) => other.enabled || other.id === agent.id),
-      events: this.store.events(task.id), messages: this.store.takeUnread(project.id, agent.id),
+      events: this.store.events(task.id), messages,
     };
     this.spawn(run, project, agent, run.session.kind === "review" ? reviewPrompt(input, diff) : workPrompt(input));
+    // A program that did not start has not seen the messages; they belong in the next prompt.
+    if (this.sessions.pid(run.session.id)) this.store.markRead(messages, agent.id);
   }
 
   /** Records the result of an ended session and moves its task on. */

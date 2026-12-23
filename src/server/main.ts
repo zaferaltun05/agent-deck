@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { Deck } from "./deck.ts";
 import { startWebServer } from "./http.ts";
+import { systemTool } from "./windows.ts";
 
 declare const __VERSION__: string;
 
@@ -99,7 +100,7 @@ function openWindow(url: string): void {
     .find(existsSync);
   const [program, args] = edge
     ? [edge, [`--app=${url}`, "--window-size=1400,880"]]
-    : [join(process.env.SystemRoot ?? "C:\\Windows", "System32\\rundll32.exe"), ["url.dll,FileProtocolHandler", url]];
+    : [systemTool("rundll32.exe"), ["url.dll,FileProtocolHandler", url]];
   const child = spawn(program, args, { detached: true, stdio: "ignore" });
   child.on("error", (error) => console.error("Window:", error.message));
   child.unref();

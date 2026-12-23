@@ -5,6 +5,7 @@ import { StringDecoder } from "node:string_decoder";
 import * as pty from "node-pty";
 import { type Launch, quoteArgument } from "../core/command.ts";
 import type { SessionStatus } from "../shared/types.ts";
+import { systemTool } from "./windows.ts";
 
 const RING_LIMIT = 400_000;
 
@@ -171,6 +172,7 @@ export class SessionManager extends EventEmitter<{ data: [string, string]; end: 
     return this.live.size;
   }
 
+  /** 0 when the program could not be started; the session then ends by itself. */
   pid(id: string): number | undefined {
     return this.live.get(id)?.pid;
   }
@@ -219,7 +221,7 @@ export class SessionManager extends EventEmitter<{ data: [string, string]; end: 
 
 function killTree(pid: number): Promise<void> {
   return new Promise((resolve) => {
-    execFile("taskkill", ["/PID", String(pid), "/T", "/F"], { windowsHide: true, timeout: 5000 }, () => resolve());
+    execFile(systemTool("taskkill.exe"), ["/PID", String(pid), "/T", "/F"], { windowsHide: true, timeout: 5000 }, () => resolve());
   });
 }
 
