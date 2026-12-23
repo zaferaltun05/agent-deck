@@ -44,3 +44,23 @@ An earlier independent review by claude-1 (0.1.0, 52 of 52 tests) was replaced b
 | **L1 (low).** `taskkill` was started by name, so another program earlier in PATH could take its place | Full path in `System32` (`windows.ts`) in `sessions.ts` and also in `guard.ts` | "agents end with AgentDeck stopping them, …", "the guard itself does not use a taskkill from PATH" |
 
 Fixed by claude-1, who also reported them, so the change to 0.1.1 still needs a look by somebody else. A program that starts and then fails has received its messages; a retry does not repeat them.
+
+---
+
+## Independent Verification of 0.1.1 Fixes (`c1359c6`)
+
+- **Reviewer:** Antigravity (`antigravity`, Task `#48`)
+- **Date:** 2026-12-23
+- **Reviewed Range:** `921c13a..c1359c6` (`main`)
+- **Verdict:** **APPROVED (`DONE`)** — 0 critical, 0 high, 0 medium findings
+
+### Checks Executed
+| Check | Command | Result |
+|---|---|---|
+| TypeScript check | `npm run typecheck` | PASS (0 errors) |
+| Build | `npm run build` | PASS (`Built AgentDeck 0.1.1`) |
+| Unit & integration tests | `npm test` | **57/57 PASS** (8.5 s) — includes all 5 new M1/L1 regression tests (unread preservation on start failure/missing binary, prompt size trimming with `quoteArgument` check, decoy `taskkill.exe` in `PATH` for both `SessionManager` and `guard.ts`) |
+| End-to-end browser tests | `npm run test:e2e` | **11/11 PASS** (19 s, real Edge browser, EN/TR & Dark/Light contrast/layout at 1000×640, reload auth, clean shutdown) |
+| Release checksum | `Get-FileHash releases/0.1.1/AgentDeck-0.1.1-win-x64.zip` vs `SHA256SUMS.txt` | MATCH (`4519a1b275da010c9281db71ea6c57c47b0cb1ae2a4a21e491957735a6e15948`) |
+| Git & privacy hygiene | `git remote -v`, `git status --ignored --short`, `git grep` secret/PII scan | CLEAN (0 remotes, no leftover artifacts, 0 secrets/PII) |
+
